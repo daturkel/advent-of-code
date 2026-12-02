@@ -39,7 +39,7 @@ func solve(input string) (int, int) {
 	var part1 int
 	var pos int // start at red
 	var newPos int
-	var counts = [6]int{} // track how many moves we have to each pos
+	var counts = [numLetters]int{} // track how many moves we have to each pos
 
 	for _, r := range input {
 		newPos = charToNum[r]
