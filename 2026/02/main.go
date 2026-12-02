@@ -68,9 +68,10 @@ func solve(input string) (int, int) {
 	return part1, part2
 }
 
+// avoid negatives *and* handle dist(x,x) = 6, not 0
 func distance(pos, newPos int) int {
 	if newPos <= pos {
-		newPos += 6
+		newPos += numLetters
 	}
 	return newPos - pos
 }
