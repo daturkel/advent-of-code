@@ -52,39 +52,25 @@ func solve(input []string) (int, int, error) {
 
 	grid := newGrid(input)
 
-	for n := range grid {
-		for s := range grid {
-			dx := s.x - n.x
-			dy := s.y - n.y
+	for a := range grid {
+		for b := range grid {
+			dx := b.x - a.x
+			dy := b.y - a.y
 
-			if dy <= 0 {
+			if (dy < 0) || (dx <= 0) {
 				continue
 			}
 
 			// aligned square
-			if (dx == dy) &&
-				(dx > 0) &&
-				grid[Point{s.x, n.y}] &&
-				grid[Point{n.x, s.y}] {
-				part1++
+			// a = northwest, b = northeast, c = southeast, d = southwest
+			c := (Point{b.x - dy, b.y + dx})
+			d := (Point{b.x - dy - dx, b.y + dx - dy})
+			if grid[c] && grid[d] {
+				if dy == 0 {
+					part1++
+				}
 				part2++
 				continue
-			}
-
-			// diagonal square
-			// eliminate
-			// if (dx+dy)%2 != 0 {
-			// 	continue
-			// }
-			cx := (float32(n.x) + float32(s.x)) / 2
-			cy := (float32(n.y) + float32(s.y)) / 2
-			e := Point{s.x - d, n.y}
-			w := Point{n.x, s.y}
-			if !(dx == 0 && dy == 0) &&
-				grid[e] &&
-				grid[w] {
-				part2++
-				fmt.Println(n, e, w, s)
 			}
 		}
 	}
