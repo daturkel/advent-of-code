@@ -8,6 +8,25 @@ import (
 	"time"
 )
 
+type Point struct {
+	x int
+	y int
+}
+
+type Grid map[Point]bool
+
+func newGrid(input []string) Grid {
+	grid := Grid{}
+	for y, line := range input {
+		for x, c := range line {
+			if c == '#' {
+				grid[Point{x, y}] = true
+			}
+		}
+	}
+	return grid
+}
+
 func main() {
 	path := "test.txt"
 	if len(os.Args) > 1 {
@@ -28,50 +47,44 @@ func main() {
 }
 
 func solve(input []string) (int, int, error) {
-	yMax := len(input)
-	xMax := len(input[0])
 	part1 := 0
 	part2 := 0
 
-	topLefts := make([][2]int, 0, max(xMax, yMax))
-	bottomRights := make([][2]int, 0, max(xMax, yMax))
+	grid := newGrid(input)
 
-	for y, line := range input {
-		for x := range line {
-			if input[y][x] != '#' {
+	for n := range grid {
+		for s := range grid {
+			dx := s.x - n.x
+			dy := s.y - n.y
+
+			if dy <= 0 {
 				continue
 			}
-			if (x != xMax) && (y != yMax) {
-				topLefts = append(topLefts, [2]int{x, y})
-			}
-			if (x != 0) && (y != 0) {
-				bottomRights = append(bottomRights, [2]int{x, y})
-			}
-		}
-	}
 
-	for _, tl := range topLefts {
-		for _, br := range bottomRights {
-			dx := br[0] - tl[0]
-			dy := br[1] - tl[1]
-
-			// trad square
+			// aligned square
 			if (dx == dy) &&
 				(dx > 0) &&
-				(input[tl[1]][br[0]] == '#') &&
-				(input[br[1]][tl[0]] == '#') {
+				grid[Point{s.x, n.y}] &&
+				grid[Point{n.x, s.y}] {
 				part1++
 				part2++
+				continue
 			}
 
 			// diagonal square
-			trx, try := br[0], tl[1]
-			blx, bly := tl[0], br[1]
+			// eliminate
+			// if (dx+dy)%2 != 0 {
+			// 	continue
+			// }
+			cx := (float32(n.x) + float32(s.x)) / 2
+			cy := (float32(n.y) + float32(s.y)) / 2
+			e := Point{s.x - d, n.y}
+			w := Point{n.x, s.y}
 			if !(dx == 0 && dy == 0) &&
-				(input[try][trx] == '#') &&
-				(input[bly][blx] == '#') {
+				grid[e] &&
+				grid[w] {
 				part2++
-				fmt.Println(tl, trx, try, blx, bly, br)
+				fmt.Println(n, e, w, s)
 			}
 		}
 	}
