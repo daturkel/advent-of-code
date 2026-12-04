@@ -1,12 +1,11 @@
 package main
 
 import (
-	"fmt"
-	"log"
-	"os"
+	"aoc2026/aoc"
 	"strings"
-	"time"
 )
+
+func main() { aoc.Run(solve) }
 
 const numLetters = 6
 
@@ -66,24 +65,13 @@ func getMinPatternLen(line string) int {
 	return patternLen
 }
 
-func main() {
-	path := "test.txt"
-	if len(os.Args) > 1 {
-		path = os.Args[1]
-	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	input := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
-
-	start := time.Now()
+func solve(input []string) (int, int, error) {
 	part1 := 0
-
 	for _, line := range input {
 		part1 += getMinPatternLen(line)
 	}
 
 	part2 := getMinPatternLen(strings.Join(input, ""))
-	fmt.Printf("part 1: %v\npart 2: %v\n%v\n", part1, part2, time.Since(start))
+
+	return part1, part2, nil
 }

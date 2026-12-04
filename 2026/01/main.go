@@ -1,35 +1,15 @@
 package main
 
 import (
+	"aoc2026/aoc"
 	"cmp"
 	"fmt"
-	"log"
 	"maps"
-	"os"
 	"slices"
 	"strconv"
-	"strings"
-	"time"
 )
 
-func main() {
-	path := "test.txt"
-	if len(os.Args) > 1 {
-		path = os.Args[1]
-	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	input := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
-
-	start := time.Now()
-	part1, part2, err := solve(input)
-	if err != nil {
-		log.Fatal(err)
-	}
-	fmt.Printf("part 1: %v\npart 2: %v\n%v\n", part1, part2, time.Since(start))
-}
+func main() { aoc.Run(solve) }
 
 func solve(input []string) (int, int, error) {
 	counts := make(map[int]int)

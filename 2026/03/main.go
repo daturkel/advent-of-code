@@ -1,35 +1,15 @@
 package main
 
-import (
-	"fmt"
-	"log"
-	"os"
-	"strings"
-	"time"
-)
+import "aoc2026/aoc"
 
 type Point struct {
 	x int
 	y int
 }
 
-func main() {
-	path := "test.txt"
-	if len(os.Args) > 1 {
-		path = os.Args[1]
-	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		log.Fatal(err)
-	}
-	input := strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
+func main() { aoc.Run(solve) }
 
-	start := time.Now()
-	part1, part2 := solve(input)
-	fmt.Printf("part 1: %v\npart 2: %v\n%v\n", part1, part2, time.Since(start))
-}
-
-func solve(input []string) (int, int) {
+func solve(input []string) (int, int, error) {
 	part1 := 0
 	part2 := 0
 
@@ -66,5 +46,5 @@ func solve(input []string) (int, int) {
 		}
 	}
 
-	return part1, part2
+	return part1, part2, nil
 }
