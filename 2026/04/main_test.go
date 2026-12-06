@@ -6,7 +6,7 @@ import (
 )
 
 func TestSolve(t *testing.T) {
-	aoc.TestExamples(t, solve, []aoc.Example{
+	aoc.TestExamples(t, solve, []aoc.Example[int, int]{
 		{File: "test.txt", Part1: 16, Part2: 29},
 	})
 }

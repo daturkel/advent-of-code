@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-type Solver func(lines []string) (int, int, error)
+type Solver[P1, P2 any] func(lines []string) (P1, P2, error)
 
 func ReadInput(path string) []string {
 	raw, err := os.ReadFile(path)
@@ -21,7 +21,7 @@ func ReadInput(path string) []string {
 	return strings.Split(strings.TrimRight(string(raw), "\n"), "\n")
 }
 
-func Run(solve Solver) {
+func Run[P1, P2 any](solve Solver[P1, P2]) {
 	path := "test.txt"
 	if len(os.Args) > 1 {
 		path = os.Args[1]
@@ -37,19 +37,19 @@ func Run(solve Solver) {
 	fmt.Printf("part 1: %v\npart 2: %v\n%v\n", part1, part2, elapsed)
 }
 
-type Example struct {
+type Example[P1, P2 comparable] struct {
 	File  string
-	Part1 int
-	Part2 int
+	Part1 P1
+	Part2 P2
 }
 
-func TestExamples(t *testing.T, solve Solver, examples []Example) {
+func TestExamples[P1, P2 comparable](t *testing.T, solve Solver[P1, P2], examples []Example[P1, P2]) {
 	for _, tc := range examples {
 		t.Run(tc.File, func(t *testing.T) {
 			input := ReadInput(tc.File)
 			p1, p2, err := solve(input)
 			if err != nil || p1 != tc.Part1 || p2 != tc.Part2 {
-				t.Errorf("%s: got %d, %d, %v; want %d, %d",
+				t.Errorf("%s: got %v, %v, %v; want %v, %v",
 					tc.File, p1, p2, err, tc.Part1, tc.Part2)
 			}
 		})
