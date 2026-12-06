@@ -1,3 +1,3 @@
 What a miserable problem. Part 1 was simple enough: generate the grid starting with the top row and working your way down. We technically don't need the full grid for part 1, but we do for part 2.
 
-Part 2 is where it gets bad. We have to deal with 8 possible orientations, and scales and shifts. Except actually it turns out there is no scaling in the test or final input, so a bunch of my solution is wasted on finding that unnecessarily. Anyway it's <1ms.
+Part 2 is where it gets bad. We have to deal with 8 possible orientations, and scales and shifts. Except actually it turns out there is no scaling in the test or final input, so a bunch of my solution was originally wasted on finding that nonexistent shift. Anyway it's <1ms.

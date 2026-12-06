@@ -3,6 +3,7 @@ package main
 import (
 	"aoc2026/aoc"
 	"fmt"
+	"image"
 	"math"
 	"strconv"
 	"strings"
@@ -23,75 +24,37 @@ func (e edgeMap) addEdge(a, b int) {
 	e[b][a] = true
 }
 
-type point struct {
-	x int
-	y int
-}
-
-func (a point) sub(b point) point {
-	return point{a.x - b.x, a.y - b.y}
-}
-
-func (a point) div(b point) (int, error) {
-	if a == b {
-		return 1, nil
-	}
-	if (b.x != 0) && (b.y != 0) && (a.x%b.x == 0) && (a.y%b.y == 0) && (a.x/b.x == a.y/b.y) {
-		return a.x / b.x, nil
-	}
-	return 0, fmt.Errorf("cannot divide %v by %v", a, b)
-}
-
-func transform(points [3]point, length, rotations int, flip bool) [3]point {
+func transform(points [3]image.Point, length, rotations int, flip bool) [3]image.Point {
 	if flip {
 		for i := range points {
-			points[i] = point{points[i].y, points[i].x}
+			points[i] = image.Point{points[i].Y, points[i].X}
 		}
 	}
 	for range rotations {
 		for i := range points {
-			points[i] = point{length - points[i].y - 1, points[i].x}
+			points[i] = image.Point{length - points[i].Y - 1, points[i].X}
 		}
 	}
 	return points
 }
 
-// tries to scale and shift points to match desired
-// returns scale amount and shift amount
-func scaleAndShift(points [3]point, desired [3]point) (int, point, error) {
+// sees if points can be shifted to be desired
+func getShift(points [3]image.Point, desired [3]image.Point) (image.Point, error) {
 	a, b, c := points[0], points[1], points[2]
 	da, db, dc := desired[0], desired[1], desired[2]
-	ba := b.sub(a)
-	dba := db.sub(da)
-	scaleBA, err := dba.div(ba)
-	if err != nil {
-		return 0, point{}, err
+	ba := b.Sub(a)
+	dbda := db.Sub(da)
+	shift1 := dbda.Sub(ba)
+	ca := c.Sub(a)
+	dcda := dc.Sub(da)
+	shift2 := dcda.Sub(ca)
+	cb := c.Sub(b)
+	dcdb := dc.Sub(db)
+	shift3 := dcdb.Sub(cb)
+	if (shift1 == shift2) && (shift1 == shift3) {
+		return da.Sub(a), nil
 	}
-	if scaleBA <= 0 {
-		return 0, point{}, fmt.Errorf("invalid scale 0")
-	}
-	ca := c.sub(a)
-	dca := dc.sub(da)
-	scaleCA, err := dca.div(ca)
-	if err != nil {
-		return 0, point{}, err
-	}
-	if scaleCA != scaleBA {
-		return 0, point{}, fmt.Errorf("scaleCA %v doesn't match scaleBA %v", scaleCA, scaleBA)
-	}
-	cb := c.sub(b)
-	dcb := dc.sub(db)
-	scaleCB, err := dcb.div(cb)
-	if err != nil {
-		return 0, point{}, err
-	}
-	if scaleCB != scaleBA {
-		return 0, point{}, fmt.Errorf("scaleCB %v doesn't match scaleBA %v", scaleCB, scaleBA)
-	}
-
-	shift := point{da.x - a.x*scaleBA, da.y - a.y*scaleBA}
-
-	return scaleBA, shift, nil
+	return image.Point{}, fmt.Errorf("%v != %v", shift1, shift2)
 
 }
 
@@ -124,21 +87,21 @@ func solve(input []string) (int, string, error) {
 	for i := range grid {
 		grid[i] = make([]int, length)
 	}
-	tx, ty := 0, 0 // coords of target
-	idCoords := [3]point{}
+	idCoords := [3]image.Point{}
 	for i := range idCoords {
-		idCoords[i] = point{0, 0}
+		idCoords[i] = image.Point{0, 0}
 	}
 
 	// differentiate test from real input
 	var target int
-	var desiredPoints [3]point
+	t := image.Point{}
+	var desiredPoints [3]image.Point
 	if length == 3 {
 		target = 7
-		desiredPoints = [3]point{{11, 20}, {10, 22}, {12, 20}}
+		desiredPoints = [3]image.Point{{11, 20}, {10, 22}, {12, 20}}
 	} else {
 		target = 2026
-		desiredPoints = [3]point{{47, 30}, {29, 59}, {56, 35}}
+		desiredPoints = [3]image.Point{{47, 30}, {29, 59}, {56, 35}}
 	}
 
 	// top row
@@ -158,11 +121,10 @@ func solve(input []string) (int, string, error) {
 		grid[0][x] = current
 
 		if current == target {
-			tx = x
-			ty = 0
+			t = image.Point{x, 0}
 		}
 		if (current < 4) && (current > 0) {
-			idCoords[current-1] = point{x, 0}
+			idCoords[current-1] = image.Point{x, 0}
 		}
 		current, last = next, current
 	}
@@ -196,38 +158,33 @@ func solve(input []string) (int, string, error) {
 				part1 = current
 			}
 			if current == target {
-				tx = x
-				ty = y
+				t = image.Point{x, y}
 			}
 			if (current < 4) && (current > 0) {
-				idCoords[current-1] = point{x, y}
+				idCoords[current-1] = image.Point{x, y}
 			}
 		}
 	}
 
-	finalScale := 0
-	finalShift := point{}
+	finalShift := image.Point{}
 	finalRotation := 0
 	finalFlip := false
 breakpoint:
 	for r := range 4 {
 		for _, f := range [2]bool{false, true} {
 			newPoints := transform(idCoords, length, r, f)
-			scale, shift, err := scaleAndShift(newPoints, desiredPoints)
+			shift, err := getShift(newPoints, desiredPoints)
 			if err == nil {
-				finalScale = scale
 				finalShift = shift
 				finalRotation = r
 				finalFlip = f
-				fmt.Println(finalScale)
 				break breakpoint
 			}
 		}
 	}
 
-	newTarget := transform([3]point{{tx, ty}, {}, {}}, length, finalRotation, finalFlip)[0]
-	newTX := newTarget.x*finalScale + finalShift.x
-	newTY := newTarget.y*finalScale + finalShift.y
+	t = transform([3]image.Point{t, {}, {}}, length, finalRotation, finalFlip)[0]
+	t = t.Add(finalShift)
 
-	return part1, fmt.Sprintf("%v,%v", newTX, newTY), nil
+	return part1, fmt.Sprintf("%v,%v", t.X, t.Y), nil
 }
