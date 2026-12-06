@@ -42,19 +42,11 @@ func transform(points [3]image.Point, length, rotations int, flip bool) [3]image
 func getShift(points [3]image.Point, desired [3]image.Point) (image.Point, error) {
 	a, b, c := points[0], points[1], points[2]
 	da, db, dc := desired[0], desired[1], desired[2]
-	ba := b.Sub(a)
-	dbda := db.Sub(da)
-	shift1 := dbda.Sub(ba)
-	ca := c.Sub(a)
-	dcda := dc.Sub(da)
-	shift2 := dcda.Sub(ca)
-	cb := c.Sub(b)
-	dcdb := dc.Sub(db)
-	shift3 := dcdb.Sub(cb)
-	if (shift1 == shift2) && (shift1 == shift3) {
-		return da.Sub(a), nil
+	shift := da.Sub(a)
+	if (b.Add(shift) == db) && (c.Add(shift) == dc) {
+		return shift, nil
 	}
-	return image.Point{}, fmt.Errorf("%v != %v", shift1, shift2)
+	return image.Point{}, fmt.Errorf("%v, %v, %v not similar to %v, %v, %v", a, b, c, da, db, dc)
 
 }
 
@@ -71,15 +63,6 @@ func solve(input []string) (int, string, error) {
 		}
 	}
 
-	// find a corner
-	var corner int
-	for node, edges := range graph {
-		if len(edges) == 2 {
-			corner = node
-			break
-		}
-	}
-
 	// initialize a grid
 	length := int(math.Sqrt(float64(len(graph))))
 	center := length / 2
@@ -88,13 +71,18 @@ func solve(input []string) (int, string, error) {
 		grid[i] = make([]int, length)
 	}
 	idCoords := [3]image.Point{}
-	for i := range idCoords {
-		idCoords[i] = image.Point{0, 0}
+
+	// find a corner to start from
+	var corner int
+	for node, edges := range graph {
+		if len(edges) == 2 {
+			corner = node
+			break
+		}
 	}
 
 	// differentiate test from real input
 	var target int
-	t := image.Point{}
 	var desiredPoints [3]image.Point
 	if length == 3 {
 		target = 7
@@ -103,72 +91,63 @@ func solve(input []string) (int, string, error) {
 		target = 2026
 		desiredPoints = [3]image.Point{{47, 30}, {29, 59}, {56, 35}}
 	}
-
-	// top row
-	used := map[int]bool{}
-	grid[0][0] = corner
-	last := 0
-	current := corner
-	next := 0
-	for x := range length {
-		for edge := range graph[current] {
-			if (len(graph[edge]) < 4) && (edge != last) {
-				next = edge
-				break
-			}
-		}
-		used[current] = true
-		grid[0][x] = current
-
-		if current == target {
-			t = image.Point{x, 0}
-		}
-		if (current < 4) && (current > 0) {
-			idCoords[current-1] = image.Point{x, 0}
-		}
-		current, last = next, current
-	}
-
+	t := image.Point{} // will hold target coords
 	part1 := 0
+	used := map[int]bool{}
+	record := func(x, y, value int) {
+		grid[y][x] = value
+		used[value] = true
 
-	// subsequent rows
-	for y := 1; y < length; y++ {
-		for x := range length {
-			current := -1
-			if x == 0 {
-				for edge := range graph[grid[y-1][0]] {
-					if used[edge] == false {
-						current = edge
-						break
-					}
-				}
-			} else {
-				last := grid[y][x-1]
-				for edge := range graph[last] {
-					if (used[edge] == false) && (graph[grid[y-1][x]][edge] == true) {
-						current = edge
-						break
-					}
-				}
-			}
-			grid[y][x] = current
-			used[current] = true
+		// bookkeeping
+		if value == target {
+			t = image.Point{x, y}
+		}
+		if (value < 4) && (value > 0) {
+			idCoords[value-1] = image.Point{x, y}
+		}
 
-			if (y == center) && (x == center) {
-				part1 = current
-			}
-			if current == target {
-				t = image.Point{x, y}
-			}
-			if (current < 4) && (current > 0) {
-				idCoords[current-1] = image.Point{x, y}
-			}
+		if (y == center) && (x == center) {
+			part1 = value
 		}
 	}
 
-	finalShift := image.Point{}
+	for y := range length {
+		for x := range length {
+			var current int
+			switch {
+			case x == 0 && y == 0:
+				current = corner
+			case y == 0:
+				for edge := range graph[grid[0][x-1]] {
+					// find next top node; it must unused and not have 4 edges
+					if (len(graph[edge]) < 4) && !used[edge] {
+						current = edge
+						break
+					}
+				}
+			case x == 0:
+				// if we're on the left side, find the unused edge of the node above
+				for edge := range graph[grid[y-1][x]] {
+					if !used[edge] {
+						current = edge
+						break
+					}
+				}
+			default:
+				for edge := range graph[grid[y][x-1]] {
+					if !used[edge] && graph[grid[y-1][x]][edge] {
+						current = edge
+						break
+					}
+				}
+			}
+			record(x, y, current)
+		}
+	}
+
 	finalRotation := 0
 	finalFlip := false
+	finalShift := image.Point{}
 breakpoint:
 	for r := range 4 {
 		for _, f := range [2]bool{false, true} {
