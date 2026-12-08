@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-const offset = 100_000_000_000
+const offset = 10
 
 // solve (x^2+x)/2=y
 func getTriangleIdx(y int) int {
@@ -36,7 +36,7 @@ func solve(input []string) (string, string, error) {
 	longSeed.WriteString(seed)
 	i := 0
 	n := 1
-	for longSeed.Len() < minLength {
+	for longSeed.Len() < minLength+offset {
 		next := []rune(longSeed.String()[i : i+n])
 		slices.Reverse([]rune(next))
 		longSeed.WriteString(string(next))
@@ -53,11 +53,12 @@ func solve(input []string) (string, string, error) {
 
 	var find func(idx int) rune
 	find = func(idx int) rune {
+		fmt.Println("find", idx)
 		if _, ok := cache[idx]; !ok {
 			triIdx := getTriangleIdx(idx)
 			tri := idxToTri(triIdx)
 			triOffset := idx - tri + 1
-			newIdx := tri - triOffset
+			newIdx := (triIdx)*2 - triOffset - length - 1 // this is wrong; need to use triidx
 			cache[idx] = find(newIdx)
 
 		}
@@ -70,12 +71,13 @@ func solve(input []string) (string, string, error) {
 	// make a cache of index -> char and seed it with the seed
 
 	for range length {
-		part2.WriteRune(find(idx))
+		got := find(idx)
+		fmt.Println("got", string(got))
+		part2.WriteRune(got)
 		idx++
 	}
 
-	fmt.Println(getTriangleIdx(offset))
-	fmt.Println(idxToTri(3))
+	fmt.Println(longSeed.String()[start+offset-1 : start+offset+length-1])
 
 	return part1, part2.String(), nil
 }
