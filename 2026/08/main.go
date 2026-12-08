@@ -3,14 +3,29 @@ package main
 import (
 	"aoc2026/aoc"
 	"fmt"
+	"math"
 	"slices"
 	"strconv"
 	"strings"
 )
 
+const offset = 100_000_000_000
+
+// solve (x^2+x)/2=y
+func getTriangleIdx(y int) int {
+	c := -2 * y
+	disc := math.Sqrt(float64(1 - 4*c))
+	num := max(-1+disc, -1-disc)
+	return int(num) / 2
+}
+
+func idxToTri(x int) int {
+	return x * (x + 1) / 2
+}
+
 func main() { aoc.Run(solve) }
 
-func solve(input []string) (string, int, error) {
+func solve(input []string) (string, string, error) {
 	seed := input[0][6:]
 	start, _ := strconv.Atoi(input[1][16:])
 	length, _ := strconv.Atoi(input[2][17:])
@@ -21,18 +36,46 @@ func solve(input []string) (string, int, error) {
 	longSeed.WriteString(seed)
 	i := 0
 	n := 1
-	for longSeed.Len() < minLength+1000000000 {
+	for longSeed.Len() < minLength {
 		next := []rune(longSeed.String()[i : i+n])
 		slices.Reverse([]rune(next))
 		longSeed.WriteString(string(next))
 		i++
 		n++
 	}
-	for i = range 50 {
-		if i+length < longSeed.Len() {
-			fmt.Println(longSeed.String()[i : i+length])
-		}
+
+	part1 := longSeed.String()[start-1 : start+length-1]
+
+	cache := map[int]rune{}
+	for seedIdx, char := range seed {
+		cache[seedIdx-len(seed)+1] = char
 	}
 
-	return longSeed.String()[start-1 : start+length-1], 0, nil
+	var find func(idx int) rune
+	find = func(idx int) rune {
+		if _, ok := cache[idx]; !ok {
+			triIdx := getTriangleIdx(idx)
+			tri := idxToTri(triIdx)
+			triOffset := idx - tri + 1
+			newIdx := tri - triOffset
+			cache[idx] = find(newIdx)
+
+		}
+		return cache[idx]
+	}
+
+	part2 := strings.Builder{}
+	// index of the character, counting from end of the seed
+	idx := start + offset - len(seed)
+	// make a cache of index -> char and seed it with the seed
+
+	for range length {
+		part2.WriteRune(find(idx))
+		idx++
+	}
+
+	fmt.Println(getTriangleIdx(offset))
+	fmt.Println(idxToTri(3))
+
+	return part1, part2.String(), nil
 }
