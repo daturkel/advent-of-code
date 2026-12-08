@@ -28,13 +28,9 @@ func solve(input []string) (string, int, error) {
 		i++
 		n++
 	}
-	last := 0
-	for i = range 18500000 {
-		if i+length <= longSeed.Len() {
-			if longSeed.String()[i:i+length] == "deacbedc" {
-				fmt.Println(i, i-last)
-				last = i
-			}
+	for i = range 50 {
+		if i+length < longSeed.Len() {
+			fmt.Println(longSeed.String()[i : i+length])
 		}
 	}
 
