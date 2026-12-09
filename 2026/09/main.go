@@ -63,6 +63,7 @@ var vectors [4][2]int = [4][2]int{{0, -1}, {1, 0}, {0, 1}, {-1, 0}}
 // in n,e,s,w order, which runes require a connection?
 var eligible [4][]rune = [4][]rune{{'|', 'F', '7'}, {'-', '7', 'J'}, {'|', 'J', 'L'}, {'-', 'F', 'L'}}
 
+// relative to x,y, do north, east, south, and west support, forbid, or require a connection?
 func (g grid) check(x, y int) edges {
 	e := edges{}
 	for i := range 4 {
@@ -137,6 +138,7 @@ func solve(input []string) (int, int, error) {
 				}
 			}
 		}
+		// if we didn't add anything, stop
 		if n == 0 {
 			break
 		}
