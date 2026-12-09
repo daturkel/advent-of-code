@@ -1,0 +1,3 @@
+For part 1 I was able to just grow the key long enough and then slice it.
+
+For part 2, I had to read a bunch of reddit hints, and I still needed claude to help in debugging my solution (though it didn't write it for me). The trick is to use some math: the length of the whole string grows as lenSeed + triangleNumber(n) = lenSeed + (n^2+n)/2. This requires a bit of careful index juggling to get it just right, but you can basically look at what index you want, then figure out what index it came from, and repeat that until you get to somewhere in the original seed. Torturous! Runs in 17µs.
