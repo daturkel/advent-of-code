@@ -57,32 +57,24 @@ func (g grid) set(x, y int, c rune) {
 	g.g[y][x] = c
 }
 
+// vectors for n,e,s,w
+var vectors [4][2]int = [4][2]int{{0, -1}, {1, 0}, {0, 1}, {-1, 0}}
+
+// in n,e,s,w order, which runes require a connection?
+var eligible [4][]rune = [4][]rune{{'|', 'F', '7'}, {'-', '7', 'J'}, {'|', 'J', 'L'}, {'-', 'F', 'L'}}
+
 func (g grid) check(x, y int) edges {
 	e := edges{}
-	// check north
-	if slices.Contains([]rune{'|', 'F', '7'}, g.get(x, y-1)) {
-		e[0] = must
-	} else if g.get(x, y-1) == '.' {
-		e[0] = can
+	for i := range 4 {
+		tx, ty := x+vectors[i][0], y+vectors[i][1]
+		char := g.get(tx, ty)
+		if slices.Contains(eligible[i], char) {
+			e[i] = must
+		} else if char == '.' {
+			e[i] = can
+		}
 	}
-	// check east
-	if slices.Contains([]rune{'-', '7', 'J'}, g.get(x+1, y)) {
-		e[1] = must
-	} else if g.get(x+1, y) == '.' {
-		e[1] = can
-	}
-	// check south
-	if slices.Contains([]rune{'|', 'J', 'L'}, g.get(x, y+1)) {
-		e[2] = must
-	} else if g.get(x, y+1) == '.' {
-		e[2] = can
-	}
-	// check west
-	if slices.Contains([]rune{'-', 'F', 'L'}, g.get(x-1, y)) {
-		e[3] = must
-	} else if g.get(x-1, y) == '.' {
-		e[3] = can
-	}
+
 	counts := map[edge]int{}
 	for _, edge := range e {
 		counts[edge]++
