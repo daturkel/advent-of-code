@@ -1,0 +1,3 @@
+This was actually a fun day for part 1 at least. It's the same concept as the loopy river game (https://inkwellgames.com/games/loopy-river/tutorial). The trick is to to not just consider edges as possible/impossible to move to, but to differentiate between can't, can, and must. If there are two musts, any cans are downgraded to can't. If there are two cants, any cans are upgraded to musts.
+
+Part 2 involves hamiltonian graph tours which didn't seem fun to implement so I didn't.
