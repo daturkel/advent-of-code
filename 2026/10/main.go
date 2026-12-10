@@ -33,33 +33,62 @@ func newGrid(input []string) grid {
 func (g grid) getScorePart1() int {
 	score := 0
 	for _, start := range g.starts {
-		score += g.navigate(start)
+		score += g.navigate(points{start})
 	}
 	return score
 }
 
-func (g grid) get(p image.Point) rune {
-	return g.g[p.Y][p.X]
+func (g grid) add(b points, d image.Point) (points, bool) {
+	out := make(points, len(b))
+	moved := false
+	for i := range b {
+		try := b[i].Add(d)
+		c := g.g[try.Y][try.X]
+		if c != '#' {
+			out[i] = try
+			moved = true
+		} else {
+			out[i] = b[i]
+		}
+	}
+	return out, moved
 }
 
-func (g grid) navigate(s image.Point) int {
+func (g grid) getScorePart2() int {
+	return g.navigate(g.starts)
+}
+
+func (g grid) navigate(s points) int {
 	cache := map[string]int{}
-	cache[points{s}.String()] = 0
-	q := []image.Point{s}
+	cache[s.String()] = 0
+	q := []points{s}
 	for {
 		p := q[0]
 		q = q[1:]
 		for _, dir := range dirs {
-			try := p.Add(dir)
-			_, cached := cache[points{try}.String()]
-			if g.get(try) == '.' && !cached {
-				cache[points{try}.String()] = cache[points{p}.String()] + 1
+			try, moved := g.add(p, dir)
+			if !moved {
+				continue
+			}
+			_, cached := cache[try.String()]
+			if g.isEnd(try) {
+				return cache[p.String()] + 1
+			}
+			if !cached {
+				cache[try.String()] = cache[p.String()] + 1
 				q = append(q, try)
-			} else if g.get(try) == 'S' {
-				return int(cache[points{p}.String()] + 1)
 			}
 		}
 	}
+}
+
+func (g grid) isEnd(p points) bool {
+	for i := range p {
+		if g.g[p[i].Y][p[i].X] != 'S' {
+			return false
+		}
+	}
+	return true
 }
 
 type points []image.Point
@@ -67,7 +96,7 @@ type points []image.Point
 func (p points) String() string {
 	sb := strings.Builder{}
 	for _, point := range p {
-		sb.WriteString(fmt.Sprintf("%s,", point))
+		fmt.Fprintf(&sb, "%s,", point)
 	}
 	return sb.String()
 }
@@ -83,8 +112,10 @@ func solve(input []string) (int, int, error) {
 		}
 	}
 	part1 := 1
+	part2 := 1
 	for i := range grids {
 		part1 *= grids[i].getScorePart1()
+		part2 *= grids[i].getScorePart2()
 	}
-	return part1, 0, nil
+	return part1, part2, nil
 }
