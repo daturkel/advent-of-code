@@ -1,0 +1,1 @@
+Part 1 is trivially easy. For part 2, I refactored slightly to make my ops invertable, and got a solution that works on the test input but grows too fast for the real input. Need to think about it more.
